@@ -11,6 +11,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 from datetime import datetime
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.auth.rbac_policy_manager import RBACPolicyManager
 from app.models.tenant import RBACPolicy
@@ -340,15 +341,15 @@ class TestRBACPolicyManager:
         assert policy.permissions[0]["conditions"] == {"owner": True}
     
     @pytest.mark.asyncio
-    async def test_multiple_tenants_isolation(self, db_engine, policy_manager, sample_permissions):
+    async def test_multiple_tenants_isolation(self, test_db_engine, policy_manager, sample_permissions):
         """Test that policies are isolated between tenants"""
         # This test simulates multiple tenant schemas by using separate sessions
         # In production, each tenant would have their own schema
-        
+
         session_factory = async_sessionmaker(
-            db_engine,
+            test_db_engine,
             class_=AsyncSession,
-            expire_on_commit=False
+            expire_on_commit=False,
         )
         
         # Create policy in "tenant A"

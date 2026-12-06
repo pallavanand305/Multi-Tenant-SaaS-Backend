@@ -62,7 +62,7 @@ jobs:
       
       - name: Generate JWT keys
         run: |
-          python scripts/generate_jwt_keys.py
+          python scripts/generate_jwt_keys.py --force
       
       - name: Create database schema
         env:
